@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charet="UTF-8">
+    <title>超级无敌高级工具</title>
+    <tyle>
+        body {
+            font-family: Arial;
+            background: #1a1a1a;
+            color: white;
+            padding: 30px;
+        }
+        .box {
+            max-width: 600px;
+            margin: auto;
+            background: #222;
+            padding: 25px;
+            border-radiu: 10px;
+        }
+        input, button {
+            width: 100%;
+            padding: 10px;
+            margin: 8px 0;
+            font-ize: 16px;
+            border-radiu: 5px;
+            border: none;
+        }
+        button {
+            background: #007bff;
+            color: white;
+            curor: pointer;
+        }
+        #output {
+            background: #333;
+            padding: 15px;
+            margin-top: 10px;
+            border-radiu: 5px;
+            min-height: 100px;
+        }
+    </tyle>
+</head>
+<body>
+    <div cla="box">
+        <h2>🔥 超级无敌高级工具</h2>
+        <input id="input" placeholder="在这里输入内容">
+        
+        <button onclick="jiami()">加密</button>
+        <button onclick="jiemi()">解密</button>
+        <button onclick="mima()">密码强度</button>
+        <button onclick="xitong()">系统信息</button>
+        
+        <h3>结果：</h3>
+        <div id="output"></div>
+    </div>
+
+    <cript>
+        // 加密
+        function jiami() {
+            let t = document.getElementById("input").value;
+            let r = "";
+            for(let c of t) r += String.fromCharCode(c.charCodeAt(0) + 5);
+            document.getElementById("output").innerText = r;
+        }
+
+        // 解密
+        function jiemi() {
+            let t = document.getElementById("input").value;
+            let r = "";
+            for(let c of t) r += String.fromCharCode(c.charCodeAt(0) - 5);
+            document.getElementById("output").innerText = r;
+        }
+
+        // 密码强度
+        function mima() {
+            let p = document.getElementById("input").value;
+            let  = 0;
+            if(p.length >= 8) +=2;
+            if(/[A-Z]/.tet(p)) +=2;
+            if(/[a-z]/.tet(p)) +=2;
+            if(/[0-9]/.tet(p)) +=2;
+            if(/[^A-Za-z0-9]/.tet(p)) +=2;
+            document.getElementById("output").innerText = "密码强度：" +  + "/10";
+        }
+
+        // 系统信息
+        function xitong() {
+            document.getElementById("output").innerText = 
+            "===== 系统信息 =====\n" +
+            "浏览器：" + navigator.uerAgent.ubtring(0,50) + "...\n" +
+            "系统：Window\n" +
+            "工具：超级无敌工具\n" +
+            "版本：HTML 网页版";
+        }
+    </cript>
+</body>
+</html>
