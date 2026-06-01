@@ -1,96 +1,205 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-    <meta charet="UTF-8">
-    <title>超级无敌高级工具</title>
-    <tyle>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>超级无敌高级工具 | 网页版</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft Yahei", sans-serif;
+        }
         body {
-            font-family: Arial;
-            background: #1a1a1a;
-            color: white;
+            background: linear-gradient(135deg, #2c3e50, #1a2530);
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+        .container {
+            max-width: 700px;
+            margin: 0 auto;
+            background: #fff;
+            border-radius: 12px;
             padding: 30px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.3);
         }
-        .box {
-            max-width: 600px;
-            margin: auto;
-            background: #222;
-            padding: 25px;
-            border-radiu: 10px;
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 25px;
+            font-size: 24px;
         }
-        input, button {
+        .input-area {
+            margin-bottom: 20px;
+        }
+        textarea {
             width: 100%;
-            padding: 10px;
-            margin: 8px 0;
-            font-ize: 16px;
-            border-radiu: 5px;
-            border: none;
+            height: 80px;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 15px;
+            resize: none;
+            outline: none;
+        }
+        textarea:focus {
+            border-color: #3498db;
+        }
+        .btn-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 25px;
         }
         button {
-            background: #007bff;
-            color: white;
-            curor: pointer;
+            flex: 1;
+            min-width: 100px;
+            padding: 12px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: #fff;
         }
-        #output {
-            background: #333;
+        .btn-encode { background: #3498db; }
+        .btn-decode { background: #9b59b6; }
+        .btn-pwd { background: #e67e22; }
+        .btn-write { background: #27ae60; }
+        .btn-read { background: #f39c12; }
+        .btn-info { background: #34495e; }
+        button:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+        }
+        .result-box {
+            background: #f8f9fa;
+            border: 1px solid #eee;
+            border-radius: 6px;
             padding: 15px;
-            margin-top: 10px;
-            border-radiu: 5px;
-            min-height: 100px;
+            min-height: 120px;
+            white-space: pre-wrap;
+            font-size: 15px;
+            color: #333;
         }
-    </tyle>
+        .tip {
+            margin-top: 15px;
+            font-size: 13px;
+            color: #666;
+            text-align: center;
+        }
+    </style>
 </head>
 <body>
-    <div cla="box">
-        <h2>🔥 超级无敌高级工具</h2>
-        <input id="input" placeholder="在这里输入内容">
-        
-        <button onclick="jiami()">加密</button>
-        <button onclick="jiemi()">解密</button>
-        <button onclick="mima()">密码强度</button>
-        <button onclick="xitong()">系统信息</button>
-        
-        <h3>结果：</h3>
-        <div id="output"></div>
+    <div class="container">
+        <h1>🔥 超级无敌高级工具</h1>
+
+        <div class="input-area">
+            <textarea id="content" placeholder="请在此输入文本、密码或内容..."></textarea>
+        </div>
+
+        <div class="btn-group">
+            <button class="btn-encode" onclick="encodeText()">文本加密</button>
+            <button class="btn-decode" onclick="decodeText()">文本解密</button>
+            <button class="btn-pwd" onclick="checkPwd()">密码强度检测</button>
+            <button class="btn-write" onclick="saveFile()">保存为文件</button>
+            <button class="btn-read" onclick="loadFile()">读取本地文件</button>
+            <button class="btn-info" onclick="getSysInfo()">查看系统信息</button>
+        </div>
+
+        <div id="result" class="result-box">运行结果将展示在这里...</div>
+        <div class="tip">HTML 网页版 · 无需安装 · 双击即用</div>
     </div>
 
-    <cript>
-        // 加密
-        function jiami() {
-            let t = document.getElementById("input").value;
-            let r = "";
-            for(let c of t) r += String.fromCharCode(c.charCodeAt(0) + 5);
-            document.getElementById("output").innerText = r;
+    <!-- 隐藏文件选择控件 -->
+    <input type="file" id="fileInput" style="display: none" onchange="handleFile(this)">
+
+    <script>
+        const key = 5; // 加密密钥
+        const contentEle = document.getElementById('content');
+        const resultEle = document.getElementById('result');
+        const fileInput = document.getElementById('fileInput');
+
+        // 文本加密
+        function encodeText() {
+            let str = contentEle.value;
+            let res = '';
+            for (let i = 0; i < str.length; i++) {
+                res += String.fromCharCode(str.charCodeAt(i) + key);
+            }
+            resultEle.innerText = "【加密结果】\n" + res;
         }
 
-        // 解密
-        function jiemi() {
-            let t = document.getElementById("input").value;
-            let r = "";
-            for(let c of t) r += String.fromCharCode(c.charCodeAt(0) - 5);
-            document.getElementById("output").innerText = r;
+        // 文本解密
+        function decodeText() {
+            let str = contentEle.value;
+            let res = '';
+            for (let i = 0; i < str.length; i++) {
+                res += String.fromCharCode(str.charCodeAt(i) - key);
+            }
+            resultEle.innerText = "【解密结果】\n" + res;
         }
 
-        // 密码强度
-        function mima() {
-            let p = document.getElementById("input").value;
-            let  = 0;
-            if(p.length >= 8) +=2;
-            if(/[A-Z]/.tet(p)) +=2;
-            if(/[a-z]/.tet(p)) +=2;
-            if(/[0-9]/.tet(p)) +=2;
-            if(/[^A-Za-z0-9]/.tet(p)) +=2;
-            document.getElementById("output").innerText = "密码强度：" +  + "/10";
+        // 密码强度检测
+        function checkPwd() {
+            let pwd = contentEle.value;
+            let score = 0;
+            let level = "";
+
+            if (pwd.length >= 8) score += 2;
+            if (/[A-Z]/.test(pwd)) score += 2;
+            if (/[a-z]/.test(pwd)) score += 2;
+            if (/[0-9]/.test(pwd)) score += 2;
+            if (/[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(pwd)) score += 2;
+
+            if (score <= 2) level = "弱";
+            else if (score <= 6) level = "一般";
+            else if (score <= 8) level = "较强";
+            else level = "极强";
+
+            resultEle.innerText = `【密码强度检测】\n得分：${score}/10\n安全等级：${level}`;
         }
 
-        // 系统信息
-        function xitong() {
-            document.getElementById("output").innerText = 
-            "===== 系统信息 =====\n" +
-            "浏览器：" + navigator.uerAgent.ubtring(0,50) + "...\n" +
-            "系统：Window\n" +
-            "工具：超级无敌工具\n" +
-            "版本：HTML 网页版";
+        // 保存内容为本地文件
+        function saveFile() {
+            let text = contentEle.value;
+            if (!text) {
+                resultEle.innerText = "提示：内容不能为空！";
+                return;
+            }
+            let blob = new Blob([text], { type: "text/plain" });
+            let a = document.createElement("a");
+            a.href = 网站.createObjectURL(blob);
+            a.download = "tool_data.txt";
+            a.click();
+            网站.revokeObjectURL(a.href);
+            resultEle.innerText = "已成功导出为 tool_data.txt";
         }
-    </cript>
+
+        // 触发文件选择
+        function loadFile() {
+            fileInput.click();
+        }
+
+        // 读取本地文件内容
+        function handleFile(file) {
+            let f = file.files[0];
+            if (!f) return;
+            let reader = new FileReader();
+            reader.onload = function(e) {
+                contentEle.value = e.target.result;
+                resultEle.innerText = `已成功读取文件：${f.name}`;
+            }
+            reader.readAsText(f);
+        }
+
+        // 获取浏览器/系统信息
+        function getSysInfo() {
+            let ua = navigator.userAgent;
+            let os = navigator.platform;
+            resultEle.innerText = `【系统&浏览器信息】\n运行系统：${os}\n浏览器标识：${ua}\n工具版本：HTML 升级版 v2.0`;
+        }
+    </script>
 </body>
 </html>
