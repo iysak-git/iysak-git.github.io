@@ -3,202 +3,109 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>超级无敌高级工具 | 网页版</title>
+    <title>文本格式化工具</title>
     <style>
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
-            font-family: "Microsoft Yahei", sans-serif;
+            font-family: "Microsoft YaHei", sans-serif;
         }
         body {
-            background: linear-gradient(135deg, #2c3e50, #1a2530);
-            min-height: 100vh;
-            padding: 40px 20px;
+            max-width: 800px;
+            margin: 30px auto;
+            padding: 0 20px;
+            background: #f5f7fa;
         }
-        .container {
-            max-width: 700px;
-            margin: 0 auto;
-            background: #fff;
+        .tool-box {
+            background: white;
+            padding: 25px;
             border-radius: 12px;
-            padding: 30px;
-            box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
         }
-        h1 {
+        h2 {
             text-align: center;
-            color: #2c3e50;
-            margin-bottom: 25px;
-            font-size: 24px;
-        }
-        .input-area {
+            color: #333;
             margin-bottom: 20px;
         }
         textarea {
             width: 100%;
-            height: 80px;
-            padding: 12px;
+            height: 220px;
+            padding: 15px;
             border: 1px solid #ddd;
-            border-radius: 6px;
+            border-radius: 8px;
+            resize: vertical;
             font-size: 15px;
-            resize: none;
-            outline: none;
-        }
-        textarea:focus {
-            border-color: #3498db;
+            margin-bottom: 15px;
         }
         .btn-group {
             display: flex;
             flex-wrap: wrap;
             gap: 10px;
-            margin-bottom: 25px;
+            margin-bottom: 15px;
         }
         button {
-            flex: 1;
-            min-width: 100px;
-            padding: 12px;
+            padding: 10px 16px;
             border: none;
             border-radius: 6px;
-            font-size: 14px;
+            background: #409eff;
+            color: white;
             cursor: pointer;
-            transition: all 0.2s;
-            color: #fff;
+            font-size: 14px;
+            transition: 0.2;
         }
-        .btn-encode { background: #3498db; }
-        .btn-decode { background: #9b59b6; }
-        .btn-pwd { background: #e67e22; }
-        .btn-write { background: #27ae60; }
-        .btn-read { background: #f39c12; }
-        .btn-info { background: #34495e; }
         button:hover {
-            opacity: 0.9;
-            transform: translateY(-2px);
+            background: #337ecc;
         }
-        .result-box {
-            background: #f8f9fa;
-            border: 1px solid #eee;
-            border-radius: 6px;
-            padding: 15px;
-            min-height: 120px;
-            white-space: pre-wrap;
-            font-size: 15px;
-            color: #333;
+        .danger {
+            background: #f56c6c;
         }
-        .tip {
-            margin-top: 15px;
-            font-size: 13px;
-            color: #666;
-            text-align: center;
+        .danger:hover {
+            background: #d9534f;
         }
     </style>
 </head>
 <body>
-    <div class="container">
-        <h1>🔥 超级无敌高级工具</h1>
-
-        <div class="input-area">
-            <textarea id="content" placeholder="请在此输入文本、密码或内容..."></textarea>
-        </div>
-
+    <div class="tool-box">
+        <h2>📝 文本格式化工具</h2>
+        <textarea id="textInput" placeholder="请在这里输入需要处理的文本..."></textarea>
+        
         <div class="btn-group">
-            <button class="btn-encode" onclick="encodeText()">文本加密</button>
-            <button class="btn-decode" onclick="decodeText()">文本解密</button>
-            <button class="btn-pwd" onclick="checkPwd()">密码强度检测</button>
-            <button class="btn-write" onclick="saveFile()">保存为文件</button>
-            <button class="btn-read" onclick="loadFile()">读取本地文件</button>
-            <button class="btn-info" onclick="getSysInfo()">查看系统信息</button>
+            <button onclick="removeLineBreaks()">去除换行</button>
+            <button onclick="removeSpaces()">去除所有空格</button>
+            <button onclick="toUpperCase()">转换大写</button>
+            <button onclick="toLowerCase()">转换小写</button>
+            <button class="danger" onclick="clearText()">清空内容</button>
         </div>
-
-        <div id="result" class="result-box">运行结果将展示在这里...</div>
-        <div class="tip">HTML 网页版 · 无需安装 · 双击即用</div>
     </div>
 
-    <!-- 隐藏文件选择控件 -->
-    <input type="file" id="fileInput" style="display: none" onchange="handleFile(this)">
-
     <script>
-        const key = 5; // 加密密钥
-        const contentEle = document.getElementById('content');
-        const resultEle = document.getElementById('result');
-        const fileInput = document.getElementById('fileInput');
+        // 获取文本框对象
+        const textarea = document.getElementById('textInput');
 
-        // 文本加密
-        function encodeText() {
-            let str = contentEle.value;
-            let res = '';
-            for (let i = 0; i < str.length; i++) {
-                res += String.fromCharCode(str.charCodeAt(i) + key);
-            }
-            resultEle.innerText = "【加密结果】\n" + res;
+        // 1. 去除换行
+        function removeLineBreaks() {
+            textarea.value = textarea.value.replace(/\n/g, '');
         }
 
-        // 文本解密
-        function decodeText() {
-            let str = contentEle.value;
-            let res = '';
-            for (let i = 0; i < str.length; i++) {
-                res += String.fromCharCode(str.charCodeAt(i) - key);
-            }
-            resultEle.innerText = "【解密结果】\n" + res;
+        // 2. 去除所有空格
+        function removeSpaces() {
+            textarea.value = textarea.value.replace(/\s/g, '');
         }
 
-        // 密码强度检测
-        function checkPwd() {
-            let pwd = contentEle.value;
-            let score = 0;
-            let level = "";
-
-            if (pwd.length >= 8) score += 2;
-            if (/[A-Z]/.test(pwd)) score += 2;
-            if (/[a-z]/.test(pwd)) score += 2;
-            if (/[0-9]/.test(pwd)) score += 2;
-            if (/[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(pwd)) score += 2;
-
-            if (score <= 2) level = "弱";
-            else if (score <= 6) level = "一般";
-            else if (score <= 8) level = "较强";
-            else level = "极强";
-
-            resultEle.innerText = `【密码强度检测】\n得分：${score}/10\n安全等级：${level}`;
+        // 3. 转换大写
+        function toUpperCase() {
+            textarea.value = textarea.value.toUpperCase();
         }
 
-        // 保存内容为本地文件
-        function saveFile() {
-            let text = contentEle.value;
-            if (!text) {
-                resultEle.innerText = "提示：内容不能为空！";
-                return;
-            }
-            let blob = new Blob([text], { type: "text/plain" });
-            let a = document.createElement("a");
-            a.href = 网站.createObjectURL(blob);
-            a.download = "tool_data.txt";
-            a.click();
-            网站.revokeObjectURL(a.href);
-            resultEle.innerText = "已成功导出为 tool_data.txt";
+        // 4. 转换小写
+        function toLowerCase() {
+            textarea.value = textarea.value.toLowerCase();
         }
 
-        // 触发文件选择
-        function loadFile() {
-            fileInput.click();
-        }
-
-        // 读取本地文件内容
-        function handleFile(file) {
-            let f = file.files[0];
-            if (!f) return;
-            let reader = new FileReader();
-            reader.onload = function(e) {
-                contentEle.value = e.target.result;
-                resultEle.innerText = `已成功读取文件：${f.name}`;
-            }
-            reader.readAsText(f);
-        }
-
-        // 获取浏览器/系统信息
-        function getSysInfo() {
-            let ua = navigator.userAgent;
-            let os = navigator.platform;
-            resultEle.innerText = `【系统&浏览器信息】\n运行系统：${os}\n浏览器标识：${ua}\n工具版本：HTML 升级版 v2.0`;
+        // 5. 清空文本
+        function clearText() {
+            textarea.value = '';
         }
     </script>
 </body>
